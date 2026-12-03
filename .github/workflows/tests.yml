@@ -16,4 +16,5 @@ jobs:
         with:
           python-version: "3.11"
       - uses: astral-sh/setup-uv@v6
+      - run: sudo apt-get update && sudo apt-get install --yes lame
       - run: uv run pytest
