@@ -55,15 +55,18 @@ class LlmProvider(ABC):
 
 
 class OllamaLlmProvider(LlmProvider):
-    OLLAMA_MODEL: Final[str] = "qwen3.5:4b"
+    DEFAULT_OLLAMA_MODEL: Final[str] = "qwen3.5:4b"
 
     def __init__(self):
+        configured_model = os.getenv("OLLAMA_MODEL")
+        configured_model = configured_model.strip() if configured_model else ""
+        self.ollama_model = configured_model or self.DEFAULT_OLLAMA_MODEL
         self.early_check_ollama()
 
     async def ask_llm(self, prompt: str) -> str:
         client = ollama.AsyncClient()
         # Set top_k to have more conservative answers
-        res = await client.generate(model=self.OLLAMA_MODEL, prompt=prompt, options={"top_k": 20}, think=False)
+        res = await client.generate(model=self.ollama_model, prompt=prompt, options={"top_k": 20}, think=False)
         response_text: str = res["response"]
         return response_text
 
@@ -74,16 +77,16 @@ class OllamaLlmProvider(LlmProvider):
             raise RuntimeError("Ollama is not accessible. Did you forget to start it?") from e
 
         available_model_names: list[str] = [m.model for m in available_models if m.model is not None]
-        if self.OLLAMA_MODEL in available_model_names:
-            logging.info(f"Ollama model {self.OLLAMA_MODEL} is available")
+        if self.ollama_model in available_model_names:
+            logging.info(f"Ollama model {self.ollama_model} is available")
             return
 
         available_models_message = (
             f" Available models: {', '.join(available_model_names)}." if available_model_names else ""
         )
         raise RuntimeError(
-            f"Ollama model '{self.OLLAMA_MODEL}' is not found.{available_models_message} "
-            f"Install it with: ollama pull '{self.OLLAMA_MODEL}'."
+            f"Ollama model '{self.ollama_model}' is not found.{available_models_message} "
+            f"Install it with: ollama pull '{self.ollama_model}'."
         )
 
 

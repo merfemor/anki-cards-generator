@@ -26,6 +26,14 @@ Download `qwen3.5:4b` model:
 ollama pull qwen3.5:4b
 ```
 
+The provider uses `qwen3.5:4b` by default. To use another installed Ollama model, set `OLLAMA_MODEL`:
+
+```bash
+export OLLAMA_MODEL=llama3.2
+```
+
+It can also be added to `.env`. The app exits with an error if the configured model is not available locally.
+
 #### OpenAI
 
 Set API key into environment variable `OPENAI_API_KEY`:
