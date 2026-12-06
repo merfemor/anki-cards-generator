@@ -107,9 +107,21 @@ document.addEventListener('alpine:init', () => {
         inputValue: '',
         items: [],
         loading: false,
+        toastMessage: '',
+        toastIsError: false,
+        toastTimeout: null,
         placeholders: {
             de: "Katze = кошка",
             en: "cat = кошка",
+        },
+
+        showToast(message, isError = false) {
+            this.toastMessage = message;
+            this.toastIsError = isError;
+            window.clearTimeout(this.toastTimeout);
+            this.toastTimeout = window.setTimeout(() => {
+                this.toastMessage = '';
+            }, 2000);
         },
 
         get canGenerate() {
@@ -190,6 +202,32 @@ document.addEventListener('alpine:init', () => {
 
                 this.items.push(...parsedItems);
                 this.scrollToBottom();
+            }
+        },
+
+        async copyWords() {
+            const words = this.items.map(item => item.raw);
+            const draft = parseWordItem(this.inputValue, false);
+            if (draft) {
+                words.push(draft.raw);
+            }
+
+            if (words.length === 0) {
+                this.showToast("There are no valid words to copy.", true);
+                return;
+            }
+
+            if (!window.navigator.clipboard?.writeText) {
+                this.showToast("Unable to copy words: clipboard access is unavailable.", true);
+                return;
+            }
+
+            try {
+                await window.navigator.clipboard.writeText(words.join('\n'));
+                this.showToast(`Copied ${words.length} ${words.length === 1 ? 'word' : 'words'} to the clipboard.`);
+            } catch (error) {
+                console.error(error);
+                this.showToast("Unable to copy words to the clipboard. Check clipboard permissions and try again.", true);
             }
         },
 

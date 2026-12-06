@@ -53,6 +53,8 @@
       spellcheck="true"
     >
 
+    <button id="copyWordsBtn" class="copy-words-link" type="button" :disabled="loading" @click="copyWords()">Copy to clipboard</button>
+
     <div class="shortcuts-bar">
       <div class="shortcut-item">
         <kbd class="shortcut-key">↵</kbd>
@@ -78,6 +80,17 @@
         ⏳ Generating your Anki cards...<br>
         <b>Note:</b> response time might be long.
     </div>
+
+    <div
+      class="toast"
+      :class="{ 'toast-error': toastIsError }"
+      x-show="toastMessage"
+      x-text="toastMessage"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      x-cloak
+    ></div>
   </div>
 </body>
 </html>
