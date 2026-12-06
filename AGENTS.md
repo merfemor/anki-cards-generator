@@ -1,6 +1,6 @@
 # AI Coding Agent Instructions — anki-cards-generator
 
-Python 3.11 project that generates Anki flashcards for learning German/English words, with translations (DeepL), sentence examples (LLM: Ollama or OpenAI), and TTS audio (macOS `say`).
+Python 3.11 project that generates Anki flashcards for learning German/English words, with translations (DeepL), sentence examples (LLM: Ollama or OpenAI), and TTS audio (Piper).
 
 ## Tech stack
 
