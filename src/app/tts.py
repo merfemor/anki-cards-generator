@@ -7,7 +7,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 
 from flask import current_app
-from piper import PiperVoice
+from piper_tts import PiperVoice
 
 from app.utils import check
 
