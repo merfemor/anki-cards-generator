@@ -253,48 +253,6 @@ button:disabled {
     }
 }
 
-.copy-words-link {
-    display: block;
-    width: fit-content;
-    padding: 0;
-    margin: -7px 0 15px auto;
-    border: 0;
-    background: none;
-    color: #2980b9;
-    font-size: 14px;
-    font-weight: normal;
-    text-align: left;
-    text-decoration: underline;
-}
-
-.copy-words-link:hover {
-    background: none;
-    color: #1f618d;
-}
-
-.copy-words-link:disabled {
-    background: none;
-    color: #a4b0be;
-    cursor: not-allowed;
-}
-
-.toast {
-    position: fixed;
-    right: 24px;
-    bottom: 24px;
-    z-index: 10;
-    max-width: min(400px, calc(100vw - 48px));
-    padding: 12px 16px;
-    border-radius: 8px;
-    background: #2f3640;
-    color: white;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.toast-error {
-    background: #c0392b;
-}
-
 .btn-group .btn:disabled {
     background-color: #f1f2f6;
     color: #a4b0be;
