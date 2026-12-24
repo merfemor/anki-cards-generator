@@ -112,8 +112,8 @@ document.addEventListener('alpine:init', () => {
         toastIsError: false,
         toastTimeout: null,
         placeholders: {
-            de: "Katze = кошка",
-            en: "cat = кошка",
+            de: "Type word or phrase, e.g. Katze",
+            en: "Type word or phrase, e.g. cat",
         },
 
         showToast(message, isError = false) {
