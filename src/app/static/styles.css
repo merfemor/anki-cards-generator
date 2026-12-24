@@ -196,6 +196,47 @@ button:disabled {
     flex: none;
 }
 
+.generation-error {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    padding: 14px 16px;
+    border: 1px solid #ef4444;
+    border-radius: 12px;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 14px;
+}
+
+.generation-error-icon {
+    width: 18px;
+    height: 18px;
+    flex: none;
+}
+
+.generation-error-message {
+    flex: 1;
+}
+
+.generation-error-dismiss {
+    width: auto;
+    flex: none;
+    margin: 0;
+    padding: 0 2px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 22px;
+    font-weight: normal;
+    line-height: 1;
+}
+
+.generation-error-dismiss:hover {
+    background: transparent;
+    color: #7f1d1d;
+}
+
 .generate-spinner {
     width: 14px;
     height: 14px;

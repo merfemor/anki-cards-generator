@@ -77,6 +77,28 @@
         </div>
       </div>
 
+      <div
+        class="generation-error"
+        x-show="generationError"
+        role="alert"
+        aria-atomic="true"
+        x-cloak
+      >
+        <img
+          class="generation-error-icon"
+          src="{{ url_for('static', filename='generation-error.svg') }}"
+          alt=""
+          aria-hidden="true"
+        >
+        <span class="generation-error-message" x-text="generationError"></span>
+        <button
+          type="button"
+          class="generation-error-dismiss"
+          aria-label="Dismiss error"
+          @click="generationError = ''"
+        >×</button>
+      </div>
+
       <button
         id="generateBtn"
         type="button"

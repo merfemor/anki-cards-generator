@@ -107,6 +107,7 @@ document.addEventListener('alpine:init', () => {
         inputValue: '',
         items: [],
         loading: false,
+        generationError: '',
         toastMessage: '',
         toastIsError: false,
         toastTimeout: null,
@@ -251,6 +252,7 @@ document.addEventListener('alpine:init', () => {
 
             const wordsWithHints = this.items.map(itemToWordWithHints);
 
+            this.generationError = '';
             this.loading = true;
 
             try {
@@ -259,7 +261,7 @@ document.addEventListener('alpine:init', () => {
                 this.inputValue = '';
             } catch (error) {
                 console.error(error);
-                alert("Something went wrong. Inspect app logs for more details. 🥷");
+                this.generationError = "Something went wrong. Inspect app logs for more details. 🥷";
             } finally {
                 this.loading = false;
             }
