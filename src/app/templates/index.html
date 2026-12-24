@@ -54,26 +54,10 @@
         spellcheck="true"
       >
 
-      <button id="copyWordsBtn" class="copy-words-link" type="button" :disabled="loading" @click="copyWords()">Copy to clipboard</button>
-
-      <div class="shortcuts-bar">
-        <div class="shortcut-item">
-          <kbd class="shortcut-key">↵</kbd>
-          <span class="shortcut-label">Enter to add row</span>
-        </div>
-        <div class="shortcut-item">
-          <kbd class="shortcut-key">⌫</kbd>
-          <span class="shortcut-label">Backspace to edit previous</span>
-        </div>
-        <div class="shortcut-item">
-          <kbd class="shortcut-key">📋</kbd>
-          <span class="shortcut-label">Paste multiline text</span>
-        </div>
-        <div class="shortcut-item">
-          <kbd class="shortcut-key">=</kbd>
-          <span class="shortcut-label">Add optional Russian translation hint (e.g. Katze = кошка)</span>
-        </div>
-      </div>
+      <p class="input-help">
+        Press <kbd>Enter</kbd> to add a row, <kbd>Backspace</kbd> to edit the last entry. Use
+        <kbd>=</kbd> for an optional Russian translation hint (e.g. Katze = кошка).
+      </p>
 
       <div
         class="generation-error"
