@@ -161,9 +161,9 @@ def _create_anki_note_for_german_word_data(
         noun_props = r.noun_properties
 
         if not noun_props.plural_form:
-            word_de_for_card = f"{r.word} (Sg.)"
+            word_de_for_card = f"{r.word} (nur Sg.)"
         elif not noun_props.singular_form:
-            word_de_for_card = f"{r.word} (Pl.)"
+            word_de_for_card = f"{r.word} (nur Pl.)"
         else:
             shortened_plural_form = shorten_german_noun_plural_form_for_anki_card(
                 noun_props.singular_form, noun_props.plural_form
