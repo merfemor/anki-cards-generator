@@ -57,8 +57,37 @@ class TestGermanPhrasePrepareData(AbstractAppRestTest):
         assert actual.part_of_speech == PartOfSpeech.Other
         assert actual.raw_word == "Angst haben vor (+Dat)"
         assert actual.word == "Angst haben vor"
-        assert actual.word_note_suffix == "(+Dat)"
+        assert actual.word_note_suffix == "(+ Dat.)"
         assert actual.noun_properties is None
+
+    async def test_case_note_is_excluded_from_llm_and_translations(self, monkeypatch):
+        llm_input: list[str] = []
+        translation_inputs: list[str] = []
+
+        async def generate_sentence_example(word: str, language: str, is_phrase: bool) -> str:
+            llm_input.append(word)
+            assert language == "German"
+            assert is_phrase
+            return "Sie hat Angst vor dem Hund."
+
+        async def translate_to_en(text: str, part_of_speech: PartOfSpeech) -> str:
+            translation_inputs.append(text)
+            return "translated"
+
+        async def translate_to_ru(text: str, hints: WordHints) -> str:
+            translation_inputs.append(text)
+            return "перевод"
+
+        monkeypatch.setattr("app.german_data_extract.generate_sentence_example_with_llm", generate_sentence_example)
+        monkeypatch.setattr("app.german_data_extract.translate_de_to_en", translate_to_en)
+        monkeypatch.setattr("app.german_data_extract.translate_de_to_ru", translate_to_ru)
+
+        with self.get_test_context():
+            actual = await prepare_data_for_german_word("Angst haben vor +Dat.", hints=WordHints(""))
+
+        assert llm_input == ["Angst haben vor"]
+        assert translation_inputs == ["Angst haben vor", "Angst haben vor"]
+        assert actual.word_note_suffix == "(+ Dat.)"
 
     async def test_phrase_with_mistake_given_not_corrected(self):
         actual = await self.prepare_data("Entsheidung treffen")

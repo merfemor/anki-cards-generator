@@ -386,7 +386,7 @@ class TestGermanPrepareData(AbstractAppRestTest):
         assert actual.pos_tag == "VV(INF)"
         assert actual.part_of_speech == PartOfSpeech.Verb
         assert actual.word == "anrufen"
-        assert actual.word_note_suffix == "(+Akk)"
+        assert actual.word_note_suffix == "(+ Akk.)"
         assert actual.noun_properties is None
 
     async def test_adjective_not_auto_corrected_to_verb(self):

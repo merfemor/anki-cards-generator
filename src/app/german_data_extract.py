@@ -21,6 +21,9 @@ _GERMAN_CASE_ABBREVIATION_PATTERN = re.compile(
     r"\b(jdm|jdn|etw)\b\.?",
     re.IGNORECASE,
 )
+_GERMAN_CASE_NOTE_PATTERN = re.compile(
+    r"\s*(?:\(\s*\+\s*(?P<parenthesized>Akk|Dat|Gen)\.?\s*\)|\+\s*(?P<unparenthesized>Akk|Dat|Gen)\.?)\s*$"
+)
 
 _pos_tagger_de = HanoverTagger("morphmodel_ger.pgz")
 _noun_properties_extractor: GermanNounPropertiesExtractor = FallbackGermanNounPropertiesExtractor(
@@ -76,11 +79,10 @@ def strip_noun_article(word: str) -> str:
 
 
 def extract_note_suffix(word_infinitive: str) -> tuple[str, str]:
-    grammatical_cases = ["Akk", "Dat", "Gen"]
-    for case in grammatical_cases:
-        case_note = f"(+{case})"
-        if word_infinitive.endswith(case_note):
-            return word_infinitive[: -len(case_note)].strip(), case_note
+    match = _GERMAN_CASE_NOTE_PATTERN.search(word_infinitive)
+    if match:
+        case = match.group("parenthesized") or match.group("unparenthesized")
+        return word_infinitive[: match.start()].strip(), f"(+ {case}.)"
 
     return word_infinitive, ""
 

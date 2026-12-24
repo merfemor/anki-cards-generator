@@ -19,6 +19,7 @@ class TestWordDataExportToAnki(AbstractAppRestTest):
             noun_properties=None,
             sentence_example="Er gibt jdm etwas.",
             sentence_example_translated_en="He gives someone something.",
+            word_note_suffix="(+ Akk.)",
         )
         audio_texts: list[str] = []
         monkeypatch.setattr(german_anki_generate, "GENERATE_AUDIO_FOR_SENTENCES", True)
@@ -29,11 +30,12 @@ class TestWordDataExportToAnki(AbstractAppRestTest):
         )
 
         with tempfile.TemporaryDirectory() as temp_dir:
-            german_anki_generate._create_anki_note_for_german_word_data(
+            note = german_anki_generate._create_anki_note_for_german_word_data(
                 word_data, german_anki_generate._get_anki_card_model(), [], temp_dir
             )
 
         assert audio_texts == ["Er gibt jdm etwas.", "jemandem etwas geben"]
+        assert note.fields[0] == "jdm etw geben (+ Akk.)"
 
     def test_export_singe_de_word(self):
         katze_word_data = GermanWordData(
