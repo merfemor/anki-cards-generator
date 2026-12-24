@@ -75,12 +75,27 @@
         </div>
       </div>
 
-      <button id="generateBtn" type="button" :disabled="!canGenerate" @click="onGenerateButtonClick()">✨ Generate</button>
-
-      <div id="loader" x-show="loading" x-cloak>
-        ⏳ Generating your Anki cards...<br>
-        <b>Note:</b> response time might be long.
-      </div>
+      <button
+        id="generateBtn"
+        type="button"
+        :disabled="!canGenerate"
+        :class="{ 'is-loading': loading }"
+        @click="onGenerateButtonClick()"
+      >
+        <span class="generate-idle" x-show="!loading">
+          <img
+            class="generate-icon"
+            src="{{ url_for('static', filename='generate-download.svg') }}"
+            alt=""
+            aria-hidden="true"
+          >
+          <span>Generate .apkg</span>
+        </span>
+        <span class="generate-loading" x-show="loading" x-cloak>
+          <span class="generate-spinner" aria-hidden="true"></span>
+          <span>Generating .apkg…</span>
+        </span>
+      </button>
 
       <div
         class="toast"

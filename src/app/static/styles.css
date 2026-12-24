@@ -135,6 +135,60 @@ button:disabled {
     cursor: not-allowed;
 }
 
+#generateBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 208px;
+    height: 48px;
+    padding: 0 20px;
+    margin: 0 0 15px auto;
+    border: none;
+    border-radius: 999px;
+}
+
+#generateBtn.is-loading {
+    width: max-content;
+    min-width: 208px;
+}
+
+.generate-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.generate-idle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.generate-icon {
+    width: 14px;
+    height: 14px;
+    flex: none;
+}
+
+.generate-spinner {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: generate-spin 0.8s linear infinite;
+}
+
+@keyframes generate-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 .copy-words-link {
     display: block;
     width: fit-content;
