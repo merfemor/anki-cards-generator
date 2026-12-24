@@ -9,7 +9,7 @@ from genanki import Note
 from app.anki_card_style import ANKI_CARD_CSS
 from app.anki_common import get_audio_file_name_for_phrase, get_audio_file_name_for_sentence, to_anki_sound_tag
 from app.configuration import GENERATE_AUDIO_FOR_SENTENCES
-from app.german_data_extract import GermanWordData
+from app.german_data_extract import GermanWordData, expand_german_case_abbreviations
 from app.tts import text_to_speech_into_file
 from app.utils import check
 
@@ -195,7 +195,9 @@ def get_word_audio_text(word_data: GermanWordData) -> str:
         noun_props = word_data.noun_properties
 
         if noun_props.singular_form and noun_props.plural_form:
-            return f"{noun_props.article} {word_data.word}, die {noun_props.plural_form}"
+            text = f"{noun_props.article} {word_data.word}, die {noun_props.plural_form}"
+            return expand_german_case_abbreviations(text)
 
-        return f"{noun_props.article} {word_data.word}"
-    return word_data.word
+        text = f"{noun_props.article} {word_data.word}"
+        return expand_german_case_abbreviations(text)
+    return expand_german_case_abbreviations(word_data.word)

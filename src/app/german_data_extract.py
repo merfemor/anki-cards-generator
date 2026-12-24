@@ -1,4 +1,5 @@
 import logging
+import re
 from enum import Enum
 
 from HanTa.HanoverTagger import HanoverTagger
@@ -14,6 +15,12 @@ from app.spelling import correct_spelling
 from app.translate import translate_text
 from app.utils import check
 from app.word_hints import WordHints
+
+_GERMAN_CASE_ABBREVIATIONS = {"jdm": "jemandem", "jdn": "jemanden", "etw": "etwas"}
+_GERMAN_CASE_ABBREVIATION_PATTERN = re.compile(
+    r"\b(jdm|jdn|etw)\b\.?",
+    re.IGNORECASE,
+)
 
 _pos_tagger_de = HanoverTagger("morphmodel_ger.pgz")
 _noun_properties_extractor: GermanNounPropertiesExtractor = FallbackGermanNounPropertiesExtractor(
@@ -76,6 +83,17 @@ def extract_note_suffix(word_infinitive: str) -> tuple[str, str]:
             return word_infinitive[: -len(case_note)].strip(), case_note
 
     return word_infinitive, ""
+
+
+def expand_german_case_abbreviations(text: str) -> str:
+    def replace(match: re.Match[str]) -> str:
+        abbreviation = match.group(1).lower()
+        replacement = _GERMAN_CASE_ABBREVIATIONS[abbreviation]
+        if match.group(1)[0].isupper():
+            return replacement.capitalize()
+        return replacement
+
+    return _GERMAN_CASE_ABBREVIATION_PATTERN.sub(replace, text)
 
 
 async def prepare_data_for_german_word(original_word_or_phrase: str, hints: WordHints) -> GermanWordData:
@@ -155,15 +173,18 @@ def detect_part_of_speech_for_single_word(word: str, pos_tag: str) -> PartOfSpee
 
 async def prepare_data_for_german_phrase(raw_word: str, phrase: str, hints: WordHints) -> GermanWordData:
     phrase, note_suffix = extract_note_suffix(phrase)
-    german_sentence_example = await generate_sentence_example_with_llm(phrase, language="German", is_phrase=True)
+    expanded_phrase = expand_german_case_abbreviations(phrase)
+    german_sentence_example = await generate_sentence_example_with_llm(
+        expanded_phrase, language="German", is_phrase=True
+    )
 
     return GermanWordData(
         raw_word=raw_word,
         word=phrase,
         pos_tag="",
         part_of_speech=PartOfSpeech.Other,
-        translated_en=await translate_de_to_en(phrase, PartOfSpeech.Other),
-        translated_ru=await translate_de_to_ru(phrase, hints),
+        translated_en=await translate_de_to_en(expanded_phrase, PartOfSpeech.Other),
+        translated_ru=await translate_de_to_ru(expanded_phrase, hints),
         noun_properties=None,
         sentence_example=german_sentence_example,
         sentence_example_translated_en=await translate_text(german_sentence_example, src="de", dest="en"),

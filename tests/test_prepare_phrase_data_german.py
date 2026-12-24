@@ -1,12 +1,47 @@
 import pytest
 from base_app_test import AbstractAppRestTest
 
-from app.german_data_extract import GermanWordData, PartOfSpeech, prepare_data_for_german_word
+from app.german_data_extract import (
+    GermanWordData,
+    PartOfSpeech,
+    prepare_data_for_german_word,
+)
 from app.word_hints import WordHints
 
 
 @pytest.mark.asyncio(loop_scope="class")
 class TestGermanPhrasePrepareData(AbstractAppRestTest):
+    @pytest.mark.asyncio(loop_scope="class")
+    async def test_abbreviations_expanded_for_llm_and_translation_but_compacted_in_data(self, monkeypatch):
+        llm_input: list[str] = []
+        translation_inputs: list[str] = []
+
+        async def generate_sentence_example(word: str, language: str, is_phrase: bool) -> str:
+            llm_input.append(word)
+            assert language == "German"
+            assert is_phrase
+            return "Jemandem wurde geholfen."
+
+        async def translate_to_en(text: str, part_of_speech: PartOfSpeech) -> str:
+            translation_inputs.append(text)
+            return "translated"
+
+        async def translate_to_ru(text: str, hints: WordHints) -> str:
+            translation_inputs.append(text)
+            return "перевод"
+
+        monkeypatch.setattr("app.german_data_extract.generate_sentence_example_with_llm", generate_sentence_example)
+        monkeypatch.setattr("app.german_data_extract.translate_de_to_en", translate_to_en)
+        monkeypatch.setattr("app.german_data_extract.translate_de_to_ru", translate_to_ru)
+
+        with self.get_test_context():
+            actual = await prepare_data_for_german_word("jdm etw geben", hints=WordHints(""))
+
+        assert llm_input == ["jemandem etwas geben"]
+        assert translation_inputs == ["jemandem etwas geben", "jemandem etwas geben"]
+        assert actual.word == "jdm etw geben"
+        assert actual.sentence_example == "Jemandem wurde geholfen."
+
     async def test_collocation(self):
         actual = await self.prepare_data("eine Entscheidung treffen")
         assert actual.pos_tag == ""

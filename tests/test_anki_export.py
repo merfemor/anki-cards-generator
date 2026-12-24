@@ -8,6 +8,33 @@ from app.german_data_extract import GermanNounProperties, GermanWordData, PartOf
 
 
 class TestWordDataExportToAnki(AbstractAppRestTest):
+    def test_phrase_audio_expands_abbreviations_without_changing_generated_sentence_audio(self, monkeypatch):
+        word_data = GermanWordData(
+            raw_word="jdm etw geben",
+            word="jdm etw geben",
+            pos_tag="",
+            part_of_speech=PartOfSpeech.Other,
+            translated_en="give something to someone",
+            translated_ru="дать кому-то что-то",
+            noun_properties=None,
+            sentence_example="Er gibt jdm etwas.",
+            sentence_example_translated_en="He gives someone something.",
+        )
+        audio_texts: list[str] = []
+        monkeypatch.setattr(german_anki_generate, "GENERATE_AUDIO_FOR_SENTENCES", True)
+        monkeypatch.setattr(
+            german_anki_generate,
+            "text_to_speech_into_file",
+            lambda text, save_to_path, lang: audio_texts.append(text),
+        )
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            german_anki_generate._create_anki_note_for_german_word_data(
+                word_data, german_anki_generate._get_anki_card_model(), [], temp_dir
+            )
+
+        assert audio_texts == ["Er gibt jdm etwas.", "jemandem etwas geben"]
+
     def test_export_singe_de_word(self):
         katze_word_data = GermanWordData(
             raw_word="die Katze",
