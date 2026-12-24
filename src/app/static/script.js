@@ -119,10 +119,7 @@ document.addEventListener('alpine:init', () => {
 
         scrollToBottom() {
             this.$nextTick(() => {
-                const stackEl = document.querySelector('.vocab-stack');
-                if (stackEl) {
-                    stackEl.scrollTop = stackEl.scrollHeight;
-                }
+                document.getElementById('wordInput')?.scrollIntoView({block: 'nearest'});
             });
         },
 
