@@ -1,4 +1,4 @@
-# Anki Cards Generator
+# Anki Card Generator
 
 Generator of Anki cards for learning German or English words.
 Each card contains not only a translation to Russian (and English, in the case of German), but also a sentence example.
