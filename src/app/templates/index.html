@@ -13,13 +13,13 @@
     <h1>Anki Card Generator</h1>
 
     <div class="container" x-data="ankiApp()">
-      <label>Select Language:</label>
+      <label>Source language</label>
       <div class="btn-group" id="languageGroup">
         <button type="button" class="btn" :class="{ 'btn-active': language === 'de' }" :disabled="loading" @click="language = 'de'">German</button>
         <button type="button" class="btn" :class="{ 'btn-active': language === 'en' }" :disabled="loading" @click="language = 'en'">English</button>
       </div>
 
-      <label for="wordInput">Enter words:</label>
+      <label for="wordInput">Words or phrases</label>
 
       <div class="vocab-stack" x-show="items.length > 0">
         <template x-for="(item, index) in items" :key="index">
