@@ -3,6 +3,7 @@ import tempfile
 
 import pytest
 from base_app_test import AbstractAppRestTest
+from stub_tts_engine import STUB_AUDIO_CONTENT
 
 from app import tts
 
@@ -15,7 +16,8 @@ class TestTextToSpeech(AbstractAppRestTest):
             file_path = os.path.join(tmp_dir, "tts_test_file.mp3")
             tts.text_to_speech_into_file(word, file_path, lang=lang)
             assert os.path.exists(file_path)
-            assert os.path.getsize(file_path) > 0
+            with open(file_path, "rb") as audio_file:
+                assert audio_file.read() == STUB_AUDIO_CONTENT
 
     def test_tts_works_for_german(self):
         self.run_test("die Katze", lang="de")

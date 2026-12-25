@@ -1,9 +1,9 @@
 from flask.ctx import RequestContext
 from stub_llm_provider import STANDARD_RESPONSE_STUB, StubLlmProvider
 from stub_translator import TRANSLATION_STUB, StubTranslator
+from stub_tts_engine import StubTextToSpeechEngine
 
 from app.main import create_app
-from app.tts import init_tts_engine
 
 
 class AbstractAppRestTest:
@@ -11,7 +11,7 @@ class AbstractAppRestTest:
         self.orig_app = create_app(
             StubLlmProvider(STANDARD_RESPONSE_STUB),
             StubTranslator(TRANSLATION_STUB),
-            init_tts_engine(),
+            StubTextToSpeechEngine(),
         )
         self.app = self.orig_app.test_client()
         self.orig_app.testing = True
