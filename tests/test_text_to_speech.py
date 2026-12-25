@@ -3,7 +3,7 @@ import tempfile
 
 import pytest
 from base_app_test import AbstractAppRestTest
-from stub_tts_engine import STUB_AUDIO_CONTENT
+from stubs.stub_tts_engine import STUB_AUDIO_CONTENT
 
 from app import tts
 

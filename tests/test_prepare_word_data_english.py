@@ -2,7 +2,7 @@ from typing import Final
 
 import pytest
 from base_app_test import AbstractAppRestTest
-from stub_llm_provider import STANDARD_RESPONSE_STUB
+from stubs.stub_llm_provider import STANDARD_RESPONSE_STUB
 
 from app.english_data_extract import EnglishWordData, prepare_data_for_english_word
 from app.word_hints import WordHints

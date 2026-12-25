@@ -2,7 +2,7 @@ from typing import Final
 
 import pytest
 from base_app_test import AbstractAppRestTest
-from stub_llm_provider import STANDARD_RESPONSE_STUB
+from stubs.stub_llm_provider import STANDARD_RESPONSE_STUB
 
 import app.german_data_extract
 import app.utils

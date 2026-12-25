@@ -1,7 +1,7 @@
 from flask.ctx import RequestContext
-from stub_llm_provider import STANDARD_RESPONSE_STUB, StubLlmProvider
-from stub_translator import TRANSLATION_STUB, StubTranslator
-from stub_tts_engine import StubTextToSpeechEngine
+from stubs.stub_llm_provider import STANDARD_RESPONSE_STUB, StubLlmProvider
+from stubs.stub_translator import TRANSLATION_STUB, StubTranslator
+from stubs.stub_tts_engine import StubTextToSpeechEngine
 
 from app.main import create_app
 
