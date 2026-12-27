@@ -6,17 +6,8 @@ from werkzeug.test import TestResponse
 
 
 class BaseEndpointTest(BaseAppTest, ABC):
-    endpoint: str
+    def do_post_generate_word_data(self, body: Any) -> TestResponse:
+        return self.app.post("/api/generateWordData", json=body)
 
-    def do_post(self, body: Any) -> TestResponse:
-        return self.app.post(self.endpoint, json=body)
-
-    def test_absent_language(self):
-        assert self.do_post({"word": "Katze"}).status_code == 400
-
-    def test_not_supported_language(self):
-        assert self.do_post({"word": "katt", "language": "sv"}).status_code == 400
-
-    def test_malformed_json_body(self):
-        response = self.app.post(self.endpoint, data="{not json", content_type="application/json")
-        assert response.status_code == 400
+    def do_post_export_deck_file(self, body: Any) -> TestResponse:
+        return self.app.post("/api/exportDeckFile", json=body)
