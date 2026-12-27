@@ -1,8 +1,9 @@
 from pathlib import Path
+from typing import Final
 
 from app.tts import TextToSpeechEngine
 
-STUB_AUDIO_CONTENT = b"fake audio"
+STUB_AUDIO_CONTENT: Final[bytes] = b"fake audio"
 
 
 class StubTextToSpeechEngine(TextToSpeechEngine):
