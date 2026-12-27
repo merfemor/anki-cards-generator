@@ -1,8 +1,9 @@
 from abc import ABC
 from typing import Any
 
-from base.base_app_test import BaseAppTest
 from werkzeug.test import TestResponse
+
+from base.base_app_test import BaseAppTest
 
 
 class BaseEndpointTest(BaseAppTest, ABC):

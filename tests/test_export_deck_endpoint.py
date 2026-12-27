@@ -1,4 +1,4 @@
-from base_endpoint_test import BaseEndpointTest
+from base.base_endpoint_test import BaseEndpointTest
 
 
 class TestExportDeckFileEndpoint(BaseEndpointTest):

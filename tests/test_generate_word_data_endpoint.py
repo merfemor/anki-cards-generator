@@ -1,6 +1,6 @@
 from typing import Any, Final
 
-from base_endpoint_test import BaseEndpointTest
+from base.base_endpoint_test import BaseEndpointTest
 from stubs.stub_llm_provider import STANDARD_RESPONSE_STUB
 from stubs.stub_translator import TRANSLATION_STUB
 
