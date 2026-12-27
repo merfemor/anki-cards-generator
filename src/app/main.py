@@ -144,13 +144,17 @@ def create_app(
         except ValidationError as e:
             return invalid_payload_response(e)
 
-        language = payload.language
-        logging.debug(f"Extracting {language} data for the word {payload.word}")
-        data: EnglishWordData | GermanWordData
-        if language == "de":
-            data = await prepare_data_for_german_word(payload.word, payload.to_word_hints())
-        else:
-            data = await prepare_data_for_english_word(payload.word, payload.to_word_hints())
+        try:
+            language = payload.language
+            logging.debug(f"Extracting {language} data for the word {payload.word}")
+            data: EnglishWordData | GermanWordData
+            if language == "de":
+                data = await prepare_data_for_german_word(payload.word, payload.to_word_hints())
+            else:
+                data = await prepare_data_for_english_word(payload.word, payload.to_word_hints())
+        except ValueError as e:
+            logging.debug(f"Word data extraction failed: {e}")
+            return jsonify({"error": "Invalid word", "details": [{"message": str(e)}]}), 400
         return jsonify(data.model_dump(mode="json"))
 
     @app.route("/", methods=["GET"])

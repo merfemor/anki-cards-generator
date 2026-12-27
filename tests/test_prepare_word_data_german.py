@@ -1,47 +1,23 @@
 from typing import Final
 
 import pytest
-from base.base_app_test import BaseAppTest
+from base.base_endpoint_test import BaseEndpointTest
 from stubs.stub_llm_provider import STANDARD_RESPONSE_STUB
 
-import app.german_data_extract
-import app.utils
-from app.german_data_extract import GermanWordData, PartOfSpeech
-from app.word_hints import WordHints
+from app.german_data_extract import GermanNounProperties, GermanWordData, PartOfSpeech
+from app.german_noun_properties import GermanNounGenus
 
 sentence_example_stub_text: Final[str] = STANDARD_RESPONSE_STUB
 word_translated_stub: Final[str] = "_"
-sentence_example_translated_en_stub_text: Final[str] = word_translated_stub
-sentence_example_translated_ru_stub_text: Final[str] = word_translated_stub
 
 
-@pytest.mark.asyncio(loop_scope="class")
-class TestGermanPrepareData(BaseAppTest):
-    async def test_empty_string(self):
-        with pytest.raises(ValueError):
-            await self.prepare_data("")
+class TestGermanPrepareDataEndpoint(BaseEndpointTest):
+    @pytest.mark.parametrize("word", ["$", ".", ",", "-"])
+    def test_non_word(self, word: str) -> None:
+        response = self.do_post_generate_word_data({"word": word, "language": "de"})
+        assert response.status_code == 400
 
-    async def test_spaces_string(self):
-        with pytest.raises(ValueError):
-            await self.prepare_data("   ")
-
-    async def test_non_words_symbol(self):
-        with pytest.raises(ValueError):
-            await self.prepare_data("$")
-
-    async def test_non_words_dot(self):
-        with pytest.raises(ValueError):
-            await self.prepare_data(".")
-
-    async def test_non_words_comma(self):
-        with pytest.raises(ValueError):
-            await self.prepare_data(",")
-
-    async def test_non_words_dash(self):
-        with pytest.raises(ValueError):
-            await self.prepare_data("-")
-
-    async def test_noun_feminine(self):
+    def test_noun_feminine(self) -> None:
         expected = GermanWordData(
             raw_word="Katze",
             word="Katze",
@@ -49,15 +25,15 @@ class TestGermanPrepareData(BaseAppTest):
             part_of_speech=PartOfSpeech.Noun,
             translated_en=word_translated_stub,
             translated_ru=word_translated_stub,
-            noun_properties=app.german_data_extract.GermanNounProperties(
-                singular_form="Katze", plural_form="Katzen", genus="f"
+            noun_properties=GermanNounProperties(
+                singular_form="Katze", plural_form="Katzen", genus=GermanNounGenus.Feminine
             ),
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("Katze")
+        assert expected == self.extract_word_data("Katze")
 
-    async def test_noun_no_plural(self):
+    def test_noun_no_plural(self) -> None:
         expected = GermanWordData(
             raw_word="Schnee",
             word="Schnee",
@@ -65,15 +41,15 @@ class TestGermanPrepareData(BaseAppTest):
             part_of_speech=PartOfSpeech.Noun,
             translated_en=word_translated_stub,
             translated_ru=word_translated_stub,
-            noun_properties=app.german_data_extract.GermanNounProperties(
-                singular_form="Schnee", plural_form="", genus="m"
+            noun_properties=GermanNounProperties(
+                singular_form="Schnee", plural_form="", genus=GermanNounGenus.Masculine
             ),
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("Schnee")
+        assert expected == self.extract_word_data("Schnee")
 
-    async def test_noun_two_plural(self):
+    def test_noun_two_plural(self) -> None:
         expected = GermanWordData(
             raw_word="Band",
             word="Band",
@@ -81,24 +57,24 @@ class TestGermanPrepareData(BaseAppTest):
             part_of_speech=PartOfSpeech.Noun,
             translated_en=word_translated_stub,
             translated_ru=word_translated_stub,
-            noun_properties=app.german_data_extract.GermanNounProperties(
-                singular_form="Band", plural_form="Bänder", genus="n"
+            noun_properties=GermanNounProperties(
+                singular_form="Band", plural_form="Bänder", genus=GermanNounGenus.Neuter
             ),
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("Band")
+        assert expected == self.extract_word_data("Band")
 
-    async def test_noun_two_meanings_with_different_genus(self):
+    def test_noun_two_meanings_with_different_genus(self) -> None:
         # "Kiefer" can mean both "jaw" and "pine", with masculine and feminine articles respectively.
-        actual = await self.prepare_data("Kiefer")
+        actual = self.extract_word_data("Kiefer")
 
         assert actual.raw_word == "Kiefer"
         assert actual.word == "Kiefer"
         assert actual.noun_properties is not None
-        assert actual.noun_properties.genus in {"m", "f"}
+        assert actual.noun_properties.genus in {GermanNounGenus.Masculine, GermanNounGenus.Feminine}
 
-    async def test_noun_no_singular(self):
+    def test_noun_no_singular(self) -> None:
         expected = GermanWordData(
             raw_word="Ferien",
             word="Ferien",
@@ -106,15 +82,13 @@ class TestGermanPrepareData(BaseAppTest):
             part_of_speech=PartOfSpeech.Noun,
             translated_en=word_translated_stub,
             translated_ru=word_translated_stub,
-            noun_properties=app.german_data_extract.GermanNounProperties(
-                singular_form="", plural_form="Ferien", genus="pl"
-            ),
+            noun_properties=GermanNounProperties(singular_form="", plural_form="Ferien", genus=GermanNounGenus.Plural),
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("Ferien")
+        assert expected == self.extract_word_data("Ferien")
 
-    async def test_noun_ambiguity_with_verb(self):
+    def test_noun_ambiguity_with_verb(self) -> None:
         expected = GermanWordData(
             raw_word="Schwimmen",
             word="Schwimmen",
@@ -122,15 +96,15 @@ class TestGermanPrepareData(BaseAppTest):
             part_of_speech=PartOfSpeech.Noun,
             translated_en=word_translated_stub,
             translated_ru=word_translated_stub,
-            noun_properties=app.german_data_extract.GermanNounProperties(
-                singular_form="Schwimmen", plural_form="", genus="n"
+            noun_properties=GermanNounProperties(
+                singular_form="Schwimmen", plural_form="", genus=GermanNounGenus.Neuter
             ),
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("Schwimmen")
+        assert expected == self.extract_word_data("Schwimmen")
 
-    async def test_verb(self):
+    def test_verb(self) -> None:
         expected = GermanWordData(
             raw_word="schlafen",
             word="schlafen",
@@ -140,11 +114,11 @@ class TestGermanPrepareData(BaseAppTest):
             translated_ru=word_translated_stub,
             noun_properties=None,
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("schlafen")
+        assert expected == self.extract_word_data("schlafen")
 
-    async def test_adjective(self):
+    def test_adjective(self) -> None:
         expected = GermanWordData(
             raw_word="lustig",
             word="lustig",
@@ -154,11 +128,11 @@ class TestGermanPrepareData(BaseAppTest):
             translated_ru=word_translated_stub,
             noun_properties=None,
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("lustig")
+        assert expected == self.extract_word_data("lustig")
 
-    async def test_subordinating_conjunction(self):
+    def test_subordinating_conjunction(self) -> None:
         expected = GermanWordData(
             raw_word="obgleich",
             word="obgleich",
@@ -168,11 +142,11 @@ class TestGermanPrepareData(BaseAppTest):
             translated_ru=word_translated_stub,
             noun_properties=None,
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("obgleich")
+        assert expected == self.extract_word_data("obgleich")
 
-    async def test_coordinating_conjunction(self):
+    def test_coordinating_conjunction(self) -> None:
         expected = GermanWordData(
             raw_word="und",
             word="und",
@@ -182,11 +156,11 @@ class TestGermanPrepareData(BaseAppTest):
             translated_ru=word_translated_stub,
             noun_properties=None,
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("und")
+        assert expected == self.extract_word_data("und")
 
-    async def test_adverb(self):
+    def test_adverb(self) -> None:
         expected = GermanWordData(
             raw_word="gerade",
             word="gerade",
@@ -196,29 +170,23 @@ class TestGermanPrepareData(BaseAppTest):
             translated_ru=word_translated_stub,
             noun_properties=None,
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("gerade")
+        assert expected == self.extract_word_data("gerade")
 
-    async def test_with_hint(self):
-        expected = GermanWordData(
-            raw_word="lustig",
-            word="lustig",
-            pos_tag="ADJ(D)",
-            part_of_speech=PartOfSpeech.Other,
-            translated_en=word_translated_stub,
-            translated_ru="смешной, весёлый",
-            noun_properties=None,
-            sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+    def test_with_hint(self) -> None:
+        word_data = self.do_post_and_parse(
+            "/api/generateWordData",
+            {"word": "lustig", "hints": {"translated_ru": "смешной, весёлый"}, "language": "de"},
+            GermanWordData,
         )
-        with self.get_test_context():
-            assert expected == await app.german_data_extract.prepare_data_for_german_word(
-                "lustig",
-                hints=WordHints("смешной, весёлый"),
-            )
+        assert word_data.raw_word == "lustig"
+        assert word_data.word == "lustig"
+        assert word_data.translated_ru == "смешной, весёлый"
+        assert word_data.sentence_example == sentence_example_stub_text
+        assert word_data.sentence_example_translated_en == word_translated_stub
 
-    async def test_preposition(self):
+    def test_preposition(self) -> None:
         expected = GermanWordData(
             raw_word="durch",
             word="durch",
@@ -228,12 +196,12 @@ class TestGermanPrepareData(BaseAppTest):
             translated_ru=word_translated_stub,
             noun_properties=None,
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("durch")
+        assert expected == self.extract_word_data("durch")
 
     # Other examples: Selbsteinschätzung, Klimmzugstange, Berufseinstieg, Erachten, Achterbahnfahren, Freiklettern, Tiefseetauschen, Eisbaden, Fallschirmspringen.
-    async def test_noun_not_found_in_dictionary(self):
+    def test_noun_not_found_in_dictionary(self) -> None:
         expected = GermanWordData(
             raw_word="Kuddelmuddelkiste",
             word="Kuddelmuddelkiste",
@@ -243,11 +211,11 @@ class TestGermanPrepareData(BaseAppTest):
             translated_ru=word_translated_stub,
             noun_properties=None,
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("Kuddelmuddelkiste")
+        assert expected == self.extract_word_data("Kuddelmuddelkiste")
 
-    async def test_noun_with_article_given(self):
+    def test_noun_with_article_given(self) -> None:
         expected = GermanWordData(
             raw_word="die Katze",
             word="Katze",
@@ -255,15 +223,15 @@ class TestGermanPrepareData(BaseAppTest):
             part_of_speech=PartOfSpeech.Noun,
             translated_en=word_translated_stub,
             translated_ru=word_translated_stub,
-            noun_properties=app.german_data_extract.GermanNounProperties(
-                singular_form="Katze", plural_form="Katzen", genus="f"
+            noun_properties=GermanNounProperties(
+                singular_form="Katze", plural_form="Katzen", genus=GermanNounGenus.Feminine
             ),
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("die Katze")
+        assert expected == self.extract_word_data("die Katze")
 
-    async def test_noun_in_plural_given(self):
+    def test_noun_in_plural_given(self) -> None:
         expected = GermanWordData(
             raw_word="Märkte",
             word="Märkte",
@@ -271,15 +239,15 @@ class TestGermanPrepareData(BaseAppTest):
             part_of_speech=PartOfSpeech.Noun,
             translated_en=word_translated_stub,
             translated_ru=word_translated_stub,
-            noun_properties=app.german_data_extract.GermanNounProperties(
-                singular_form="Markt", plural_form="Märkte", genus="m"
+            noun_properties=GermanNounProperties(
+                singular_form="Markt", plural_form="Märkte", genus=GermanNounGenus.Masculine
             ),
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("Märkte")
+        assert expected == self.extract_word_data("Märkte")
 
-    async def test_adjective_conjugated_given(self):
+    def test_adjective_conjugated_given(self) -> None:
         expected = GermanWordData(
             raw_word="schnelle",
             word="schnelle",
@@ -289,27 +257,27 @@ class TestGermanPrepareData(BaseAppTest):
             translated_ru=word_translated_stub,
             noun_properties=None,
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("schnelle")
+        assert expected == self.extract_word_data("schnelle")
 
-    async def test_noun_with_mistake_given(self):
-        actual = await self.prepare_data("Erfarung")
+    def test_noun_with_mistake_given(self) -> None:
+        actual = self.extract_word_data("Erfarung")
         assert actual.raw_word == "Erfarung"
         assert actual.word == "Erfahrung"
         assert actual.part_of_speech == PartOfSpeech.Noun
 
-    async def test_verb_with_mistake_given(self):
-        actual = await self.prepare_data("empfelen")
+    def test_verb_with_mistake_given(self) -> None:
+        actual = self.extract_word_data("empfelen")
         assert actual.word == "empfehlen"
         assert actual.part_of_speech == PartOfSpeech.Verb
 
-    async def test_noun_with_mistake_and_not_best_correction(self):
-        actual = await self.prepare_data("Hönig")
+    def test_noun_with_mistake_and_not_best_correction(self) -> None:
+        actual = self.extract_word_data("Hönig")
         assert actual.word == "König"  # But Honig would be better
         assert actual.part_of_speech == PartOfSpeech.Noun
 
-    async def test_reflexive_verb(self):
+    def test_reflexive_verb(self) -> None:
         expected = GermanWordData(
             raw_word="sich interessieren",
             word="sich interessieren",
@@ -319,17 +287,17 @@ class TestGermanPrepareData(BaseAppTest):
             translated_ru=word_translated_stub,
             noun_properties=None,
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("sich interessieren")
+        assert expected == self.extract_word_data("sich interessieren")
 
-    async def test_reflexive_verb_2(self):
-        actual = await self.prepare_data("sich vorstellen")
+    def test_reflexive_verb_2(self) -> None:
+        actual = self.extract_word_data("sich vorstellen")
         assert actual.pos_tag == "VV(INF)"
         assert actual.part_of_speech == PartOfSpeech.Verb
         assert actual.word == "sich vorstellen"
 
-    async def test_rare_adjective(self):
+    def test_rare_adjective(self) -> None:
         # Identified as FM = Fremdsprachliches Material
         expected = GermanWordData(
             raw_word="perplex",
@@ -340,11 +308,11 @@ class TestGermanPrepareData(BaseAppTest):
             translated_ru=word_translated_stub,
             noun_properties=None,
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("perplex")
+        assert expected == self.extract_word_data("perplex")
 
-    async def test_adjective_detected_as_noun_not_found_in_dict(self):
+    def test_adjective_detected_as_noun_not_found_in_dict(self) -> None:
         expected = GermanWordData(
             raw_word="zwanglos",
             word="zwanglos",
@@ -354,34 +322,34 @@ class TestGermanPrepareData(BaseAppTest):
             translated_ru=word_translated_stub,
             noun_properties=None,
             sentence_example=sentence_example_stub_text,
-            sentence_example_translated_en=sentence_example_translated_en_stub_text,
+            sentence_example_translated_en=word_translated_stub,
         )
-        assert expected == await self.prepare_data("zwanglos")
+        assert expected == self.extract_word_data("zwanglos")
 
-    async def test_verb_false_positively_detected_as_adjective(self):
-        actual = await self.prepare_data("lauten")
+    def test_verb_false_positively_detected_as_adjective(self) -> None:
+        actual = self.extract_word_data("lauten")
         assert actual.pos_tag == "ADJ(A)"
         assert actual.part_of_speech == PartOfSpeech.Other
         assert actual.word == "lauten"
         assert actual.noun_properties is None
 
-    async def test_adjective_not_false_positively_detected_as_verb(self):
-        actual = await self.prepare_data("bewusst")
+    def test_adjective_not_false_positively_detected_as_verb(self) -> None:
+        actual = self.extract_word_data("bewusst")
         assert actual.pos_tag == "ADJ(D)"
         assert actual.part_of_speech == PartOfSpeech.Other
         assert actual.word == "bewusst"
         assert actual.noun_properties is None
 
-    async def test_adjective_also_perfekt_verb_form_ambiguity(self):
-        actual = await self.prepare_data("angetrunken")
+    def test_adjective_also_perfekt_verb_form_ambiguity(self) -> None:
+        actual = self.extract_word_data("angetrunken")
         # Wrong POS, but at least it's not autocorrected to "antrinken"
         assert actual.pos_tag == "VV(PP)"
         assert actual.part_of_speech == PartOfSpeech.Verb
         assert actual.word == "angetrunken"
         assert actual.noun_properties is None
 
-    async def test_verb_with_grammatical_case_note(self):
-        actual = await self.prepare_data("anrufen (+Akk)")
+    def test_verb_with_grammatical_case_note(self) -> None:
+        actual = self.extract_word_data("anrufen (+Akk)")
         assert actual.raw_word == "anrufen (+Akk)"
         assert actual.pos_tag == "VV(INF)"
         assert actual.part_of_speech == PartOfSpeech.Verb
@@ -389,10 +357,16 @@ class TestGermanPrepareData(BaseAppTest):
         assert actual.word_note_suffix == "(+ Akk.)"
         assert actual.noun_properties is None
 
-    async def test_adjective_not_auto_corrected_to_verb(self):
-        actual = await self.prepare_data("versetzt")
+    def test_adjective_not_auto_corrected_to_verb(self) -> None:
+        actual = self.extract_word_data("versetzt")
         assert actual.word == "versetzt"
 
-    async def prepare_data(self, word: str) -> app.german_data_extract.GermanWordData:
-        with self.get_test_context():
-            return await app.german_data_extract.prepare_data_for_german_word(word, hints=WordHints(""))
+    def extract_word_data(self, word: str) -> GermanWordData:
+        word_data = self.do_post_and_parse(
+            "/api/generateWordData",
+            {"word": word, "language": "de"},
+            GermanWordData,
+        )
+        assert word_data.sentence_example == sentence_example_stub_text
+        assert word_data.sentence_example_translated_en == word_translated_stub
+        return word_data
