@@ -17,7 +17,7 @@ Python 3.11 project that generates Anki flashcards for learning German/English w
 ./run.sh                # start production server with Gunicorn (or: uv run gunicorn 'app.main:prod_entry()')
 uv run app-dev          # start web UI in debug mode at :5055
 uv run pytest           # run tests
-uv run pytest tests/test_generate_word_data_endpoint.py::TestHomePage::test_home_page_ok_response  # run a single test
+uv run pytest tests/test_home_page_endpoint.py::TestHomePage::test_home_page_ok_response  # run a single test
 uv run pre-commit run -a       # lint, format, type-check
 ```
 
@@ -34,7 +34,8 @@ uv run pre-commit run -a       # lint, format, type-check
 
 - Backend tests live under `tests/` and use pytest.
 - Use existing test bases and stubs under `tests/` instead of contacting real external services.
-- Async tests should use `pytest.mark.asyncio(loop_scope="class")` when following the existing class-based test pattern.
+- REST endpoint tests should inherit `BaseEndpointTest`.
+- Async tests should use `pytest.mark.asyncio(loop_scope="class")` only when following the existing class-based test pattern.
 - Run targeted tests first, then `uv run pytest` for the full suite.
 - Frontend has no tests. Frontend changes must be verified in the running app with Playwright.
 
