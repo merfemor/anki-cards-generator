@@ -14,16 +14,16 @@ class TestGenerateWordDataEndpoint(BaseEndpointTest):
     endpoint = GENERATE_WORD_DATA_ENDPOINT
 
     def test_absent_word(self):
-        assert self.do_request({"language": "de"}).status_code == 400
+        assert self.do_post({"language": "de"}).status_code == 400
 
     def test_blank_word(self):
-        assert self.do_request({"word": "   ", "language": "de"}).status_code == 400
+        assert self.do_post({"word": "   ", "language": "de"}).status_code == 400
 
     def test_word_of_wrong_type(self):
-        assert self.do_request({"word": 42, "language": "de"}).status_code == 400
+        assert self.do_post({"word": 42, "language": "de"}).status_code == 400
 
     def test_hints_of_wrong_type(self):
-        assert self.do_request({"word": "Katze", "hints": "cat", "language": "de"}).status_code == 400
+        assert self.do_post({"word": "Katze", "hints": "cat", "language": "de"}).status_code == 400
 
     def test_german_word_data_ok_response(self):
         word_data = self.extract_word_data("Katze", "de")
@@ -38,7 +38,7 @@ class TestGenerateWordDataEndpoint(BaseEndpointTest):
         assert word_data["sentence_example"] == SENTENCE_EXAMPLE_STUB
 
     def extract_word_data(self, word: str, language: str) -> dict[str, Any]:
-        response = self.do_request({"word": word, "language": language})
+        response = self.do_post({"word": word, "language": language})
         assert response.status_code == 200
         assert response.headers["Content-Type"] == "application/json"
         return response.get_json()
@@ -48,22 +48,22 @@ class TestExportDeckFileEndpoint(BaseEndpointTest):
     endpoint = EXPORT_DECK_FILE_ENDPOINT
 
     def test_absent_language(self):
-        assert self.do_request({"words": [{"word": "Katze"}]}).status_code == 400
+        assert self.do_post({"words": [{"word": "Katze"}]}).status_code == 400
 
     def test_not_supported_language(self):
-        assert self.do_request({"words": [{"word": "katt"}], "language": "sv"}).status_code == 400
+        assert self.do_post({"words": [{"word": "katt"}], "language": "sv"}).status_code == 400
 
     def test_empty_words(self):
-        assert self.do_request({"words": [], "language": "de"}).status_code == 400
+        assert self.do_post({"words": [], "language": "de"}).status_code == 400
 
     def test_absent_words(self):
-        assert self.do_request({"language": "de"}).status_code == 400
+        assert self.do_post({"language": "de"}).status_code == 400
 
     def test_word_data_of_wrong_type(self):
-        assert self.do_request({"words": ["Katze"], "language": "de"}).status_code == 400
+        assert self.do_post({"words": ["Katze"], "language": "de"}).status_code == 400
 
     def test_incomplete_word_data(self):
-        assert self.do_request({"words": [{"word": "Katze"}], "language": "de"}).status_code == 400
+        assert self.do_post({"words": [{"word": "Katze"}], "language": "de"}).status_code == 400
 
     def test_german_deck_file_ok_response(self):
         self.assert_deck_file_generated("Katze", "de")
@@ -76,7 +76,7 @@ class TestExportDeckFileEndpoint(BaseEndpointTest):
         assert response.status_code == 200
         word_data = response.get_json()
 
-        response = self.do_request({"words": [word_data], "language": language})
+        response = self.do_post({"words": [word_data], "language": language})
 
         assert response.status_code == 200
         assert response.headers["Content-Type"] == "application/octet-stream"
