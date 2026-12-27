@@ -1,7 +1,7 @@
 repos:
 - repo: https://github.com/astral-sh/ruff-pre-commit
   # Ruff version.
-  rev: v0.12.2
+  rev: v0.17.8
   hooks:
     # Run the linter.
     - id: ruff-check
@@ -14,26 +14,26 @@ repos:
       name: Lint JavaScript
       entry: eslint
       language: node
-      language_version: 26.13.1
+      language_version: 26.15.1
       types: [javascript]
       files: ^src/app/static/
-      additional_dependencies: [eslint@10.15.0]
+      additional_dependencies: [eslint@10.17.0]
     - id: stylelint
       name: Lint CSS
       entry: stylelint
       language: node
-      language_version: 26.13.1
+      language_version: 26.15.1
       types: [css]
       files: ^src/app/static/
-      additional_dependencies: [stylelint@16.19.1, stylelint-config-recommended@14.0.1]
+      additional_dependencies: [stylelint@17.16.0, stylelint-config-recommended@18.0.0]
     - id: html-validate
       name: Lint HTML
       entry: html-validate
       language: node
-      language_version: 26.13.1
+      language_version: 26.15.1
       types: [html]
       files: ^src/app/templates/
-      additional_dependencies: [html-validate@11.21.1]
+      additional_dependencies: [html-validate@11.30.0]
     - id: mypy-on-entry
       name: Run mypy on main.py and tests
       entry: uv

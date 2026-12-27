@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import StrEnum
 from typing import Literal
 
 from pydantic import BaseModel, model_validator
@@ -6,7 +6,7 @@ from pydantic import BaseModel, model_validator
 from app.utils import check
 
 
-class GermanNounGenus(str, Enum):
+class GermanNounGenus(StrEnum):
     Masculine = "m"
     Neuter = "n"
     Feminine = "f"
