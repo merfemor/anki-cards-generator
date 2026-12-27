@@ -1,99 +1,71 @@
 from typing import Final
 
-import pytest
-from base.base_app_test import BaseAppTest
+from base.base_endpoint_test import BaseEndpointTest
 from stubs.stub_llm_provider import STANDARD_RESPONSE_STUB
+from stubs.stub_translator import TRANSLATION_STUB
 
-from app.english_data_extract import EnglishWordData, prepare_data_for_english_word
-from app.word_hints import WordHints
+from app.english_data_extract import EnglishWordData
 
-sentence_example_stub_text: Final[str] = STANDARD_RESPONSE_STUB
-word_translated_stub: Final[str] = "_"
-sentence_example_translated_ru_stub_text: Final[str] = word_translated_stub
+SENTENCE_EXAMPLE_STUB: Final[str] = STANDARD_RESPONSE_STUB
 
 
-@pytest.mark.asyncio(loop_scope="class")
-class TestEnglishPrepareData(BaseAppTest):
-    async def test_empty_word(self):
-        with pytest.raises(ValueError):
-            await self.prepare_data("")
+class TestEnglishPrepareDataEndpoint(BaseEndpointTest):
+    def test_empty_word(self):
+        assert self.do_post_generate_word_data({"word": "", "language": "en"}).status_code == 400
 
-    async def test_spaces(self):
-        with pytest.raises(ValueError):
-            await self.prepare_data("     ")
+    def test_spaces(self):
+        assert self.do_post_generate_word_data({"word": "     ", "language": "en"}).status_code == 400
 
-    async def test_noun(self):
-        expected = EnglishWordData(
-            raw_word="cat",
-            word="cat",
-            translated_ru=word_translated_stub,
-            sentence_example=sentence_example_stub_text,
-            sentence_example_translated_ru=sentence_example_translated_ru_stub_text,
+    def test_noun(self):
+        word_data = self.extract_word_data("cat")
+        assert word_data.raw_word == "cat"
+        assert word_data.word == "cat"
+
+    def test_verb(self):
+        word_data = self.extract_word_data("swim")
+        assert word_data.raw_word == "swim"
+        assert word_data.word == "swim"
+
+    def test_verb_with_to(self):
+        word_data = self.extract_word_data("to swim")
+        assert word_data.raw_word == "to swim"
+        assert word_data.word == "to swim"
+
+    def test_phrasal_verb(self):
+        word_data = self.extract_word_data("cut off")
+        assert word_data.raw_word == "cut off"
+        assert word_data.word == "cut off"
+
+    def test_phrasal_verb_with_to(self):
+        word_data = self.extract_word_data("to cut off")
+        assert word_data.raw_word == "to cut off"
+        assert word_data.word == "to cut off"
+
+    def test_with_hint(self):
+        word_data = self.do_post_and_parse(
+            "/api/generateWordData",
+            {"word": "miscellaneous", "hints": {"translated_ru": "смешанный, разнообразный"}, "language": "en"},
+            EnglishWordData,
         )
-        assert expected == await self.prepare_data("cat")
+        assert word_data.raw_word == "miscellaneous"
+        assert word_data.word == "miscellaneous"
+        assert word_data.translated_ru == "смешанный, разнообразный"
+        assert word_data.sentence_example == SENTENCE_EXAMPLE_STUB
+        assert word_data.sentence_example_translated_ru == TRANSLATION_STUB
 
-    async def test_verb(self):
-        expected = EnglishWordData(
-            raw_word="swim",
-            word="swim",
-            translated_ru=word_translated_stub,
-            sentence_example=sentence_example_stub_text,
-            sentence_example_translated_ru=sentence_example_translated_ru_stub_text,
-        )
-        assert expected == await self.prepare_data("swim")
+    def test_word_with_mistake(self):
+        word_data = self.extract_word_data("heigh")
+        assert word_data.raw_word == "heigh"
+        assert word_data.word == "high"
 
-    async def test_verb_with_to(self):
-        expected = EnglishWordData(
-            raw_word="to swim",
-            word="to swim",
-            translated_ru=word_translated_stub,
-            sentence_example=sentence_example_stub_text,
-            sentence_example_translated_ru=sentence_example_translated_ru_stub_text,
-        )
-        assert expected == await self.prepare_data("to swim")
+    def test_phrase_with_mistake_not_corrected(self):
+        word_data = self.extract_word_data("make and efort")
+        assert word_data.raw_word == "make and efort"
+        assert word_data.word == "make and efort"
 
-    async def test_phrasal_verb(self):
-        expected = EnglishWordData(
-            raw_word="cut off",
-            word="cut off",
-            translated_ru=word_translated_stub,
-            sentence_example=sentence_example_stub_text,
-            sentence_example_translated_ru=sentence_example_translated_ru_stub_text,
-        )
-        assert expected == await self.prepare_data("cut off")
-
-    async def test_phrasal_verb_with_to(self):
-        expected = EnglishWordData(
-            raw_word="to cut off",
-            word="to cut off",
-            translated_ru=word_translated_stub,
-            sentence_example=sentence_example_stub_text,
-            sentence_example_translated_ru=sentence_example_translated_ru_stub_text,
-        )
-        assert expected == await self.prepare_data("to cut off")
-
-    async def test_with_hint(self):
-        expected = EnglishWordData(
-            raw_word="miscellaneous",
-            word="miscellaneous",
-            translated_ru="смешанный, разнообразный",
-            sentence_example=sentence_example_stub_text,
-            sentence_example_translated_ru=sentence_example_translated_ru_stub_text,
-        )
-        with self.get_test_context():
-            assert expected == await prepare_data_for_english_word(
-                "miscellaneous", WordHints("смешанный, разнообразный")
-            )
-
-    async def test_word_with_mistake(self):
-        actual = await self.prepare_data("heigh")
-        assert actual.raw_word == "heigh"
-        assert actual.word == "high"
-
-    async def test_phrase_with_mistake_not_corrected(self):
-        actual = await self.prepare_data("make and efort")
-        assert actual.word == "make and efort"
-
-    async def prepare_data(self, word: str) -> EnglishWordData:
-        with self.get_test_context():
-            return await prepare_data_for_english_word(word, hints=WordHints(""))
+    def extract_word_data(self, word: str) -> EnglishWordData:
+        word_data = self.do_post_and_parse("/api/generateWordData", {"word": word, "language": "en"}, EnglishWordData)
+        assert word_data.translated_ru == TRANSLATION_STUB
+        assert word_data.sentence_example == SENTENCE_EXAMPLE_STUB
+        assert word_data.sentence_example_translated_ru == TRANSLATION_STUB
+        return word_data

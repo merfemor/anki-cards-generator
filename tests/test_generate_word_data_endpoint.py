@@ -1,10 +1,4 @@
-from typing import Any, Final
-
 from base.base_endpoint_test import BaseEndpointTest
-from stubs.stub_llm_provider import STANDARD_RESPONSE_STUB
-from stubs.stub_translator import TRANSLATION_STUB
-
-SENTENCE_EXAMPLE_STUB: Final[str] = STANDARD_RESPONSE_STUB
 
 
 class TestGenerateWordDataEndpoint(BaseEndpointTest):
@@ -29,21 +23,3 @@ class TestGenerateWordDataEndpoint(BaseEndpointTest):
     def test_malformed_json_body(self):
         response = self.app.post("/api/generateWordData", data="{not json", content_type="application/json")
         assert response.status_code == 400
-
-    def test_german_word_data_ok_response(self):
-        word_data = self.extract_word_data("Katze", "de")
-        assert word_data["word"] == "Katze"
-        assert word_data["translated_ru"] == TRANSLATION_STUB
-        assert word_data["sentence_example"] == SENTENCE_EXAMPLE_STUB
-
-    def test_english_word_data_ok_response(self):
-        word_data = self.extract_word_data("cat", "en")
-        assert word_data["word"] == "cat"
-        assert word_data["translated_ru"] == TRANSLATION_STUB
-        assert word_data["sentence_example"] == SENTENCE_EXAMPLE_STUB
-
-    def extract_word_data(self, word: str, language: str) -> dict[str, Any]:
-        response = self.do_post_generate_word_data({"word": word, "language": language})
-        assert response.status_code == 200
-        assert response.headers["Content-Type"] == "application/json"
-        return response.get_json()
