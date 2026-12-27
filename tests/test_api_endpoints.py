@@ -1,34 +1,16 @@
-from abc import ABC
 from typing import Any, Final
 
 from base.base_app_test import BaseAppTest
+from base_endpoint_test import BaseEndpointTest
 from stubs.stub_llm_provider import STANDARD_RESPONSE_STUB
 from stubs.stub_translator import TRANSLATION_STUB
-from werkzeug.test import TestResponse
 
 SENTENCE_EXAMPLE_STUB: Final[str] = STANDARD_RESPONSE_STUB
 GENERATE_WORD_DATA_ENDPOINT: Final[str] = "/api/generateWordData"
 EXPORT_DECK_FILE_ENDPOINT: Final[str] = "/api/exportDeckFile"
 
 
-class EndpointTestBase(BaseAppTest, ABC):
-    endpoint: str
-
-    def do_request(self, body: Any) -> TestResponse:
-        return self.app.post(self.endpoint, json=body)
-
-    def test_absent_language(self):
-        assert self.do_request({"word": "Katze"}).status_code == 400
-
-    def test_not_supported_language(self):
-        assert self.do_request({"word": "katt", "language": "sv"}).status_code == 400
-
-    def test_malformed_json_body(self):
-        response = self.app.post(self.endpoint, data="{not json", content_type="application/json")
-        assert response.status_code == 400
-
-
-class TestGenerateWordDataEndpoint(EndpointTestBase):
+class TestGenerateWordDataEndpoint(BaseEndpointTest):
     endpoint = GENERATE_WORD_DATA_ENDPOINT
 
     def test_absent_word(self):
@@ -62,7 +44,7 @@ class TestGenerateWordDataEndpoint(EndpointTestBase):
         return response.get_json()
 
 
-class TestExportDeckFileEndpoint(EndpointTestBase):
+class TestExportDeckFileEndpoint(BaseEndpointTest):
     endpoint = EXPORT_DECK_FILE_ENDPOINT
 
     def test_absent_language(self):
