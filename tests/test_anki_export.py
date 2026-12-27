@@ -1,13 +1,13 @@
 import os
 import tempfile
 
-from base_app_test import AbstractAppRestTest
+from base.base_app_test import BaseAppTest
 
 from app import german_anki_generate
 from app.german_data_extract import GermanNounProperties, GermanWordData, PartOfSpeech
 
 
-class TestWordDataExportToAnki(AbstractAppRestTest):
+class TestWordDataExportToAnki(BaseAppTest):
     def test_phrase_audio_expands_abbreviations_without_changing_generated_sentence_audio(self, monkeypatch):
         word_data = GermanWordData(
             raw_word="jdm etw geben",

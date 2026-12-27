@@ -6,7 +6,9 @@ from stubs.stub_tts_engine import StubTextToSpeechEngine
 from app.main import create_app
 
 
-class AbstractAppRestTest:
+class BaseAppTest:
+    """Base class for tests that require whole app."""
+
     def setup_method(self) -> None:
         self.orig_app = create_app(
             StubLlmProvider(STANDARD_RESPONSE_STUB),
@@ -17,4 +19,5 @@ class AbstractAppRestTest:
         self.orig_app.testing = True
 
     def get_test_context(self) -> RequestContext:
+        """Used to init Flask DI components outside of REST calls."""
         return self.orig_app.test_request_context()

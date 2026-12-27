@@ -1,5 +1,5 @@
 import pytest
-from base_app_test import AbstractAppRestTest
+from base.base_app_test import BaseAppTest
 
 from app.german_data_extract import (
     GermanWordData,
@@ -10,7 +10,7 @@ from app.word_hints import WordHints
 
 
 @pytest.mark.asyncio(loop_scope="class")
-class TestGermanPhrasePrepareData(AbstractAppRestTest):
+class TestGermanPhrasePrepareData(BaseAppTest):
     @pytest.mark.asyncio(loop_scope="class")
     async def test_abbreviations_expanded_for_llm_and_translation_but_compacted_in_data(self, monkeypatch):
         llm_input: list[str] = []

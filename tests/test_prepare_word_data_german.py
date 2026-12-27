@@ -1,7 +1,7 @@
 from typing import Final
 
 import pytest
-from base_app_test import AbstractAppRestTest
+from base.base_app_test import BaseAppTest
 from stubs.stub_llm_provider import STANDARD_RESPONSE_STUB
 
 import app.german_data_extract
@@ -16,7 +16,7 @@ sentence_example_translated_ru_stub_text: Final[str] = word_translated_stub
 
 
 @pytest.mark.asyncio(loop_scope="class")
-class TestGermanPrepareData(AbstractAppRestTest):
+class TestGermanPrepareData(BaseAppTest):
     async def test_empty_string(self):
         with pytest.raises(ValueError):
             await self.prepare_data("")

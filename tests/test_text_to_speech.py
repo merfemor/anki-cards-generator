@@ -2,7 +2,7 @@ import os
 import tempfile
 
 import pytest
-from base_app_test import AbstractAppRestTest
+from base.base_app_test import BaseAppTest
 from stubs.stub_tts_engine import STUB_AUDIO_CONTENT
 
 from app import tts
@@ -10,7 +10,7 @@ from app import tts
 pytestmark = pytest.mark.timeout(300)
 
 
-class TestTextToSpeech(AbstractAppRestTest):
+class TestTextToSpeech(BaseAppTest):
     def run_test(self, word: str, lang: str) -> None:
         with self.get_test_context(), tempfile.TemporaryDirectory() as tmp_dir:
             file_path = os.path.join(tmp_dir, "tts_test_file.mp3")
